@@ -40,7 +40,7 @@ class ProceedPage(ctk.CTk):
         # SDG Label
         sdg_label = ctk.CTkLabel(
             main_frame,
-            text="SDG 13 – Climate Action",
+            text="SDG 13 – Action Management System",
             font=("Helvetica", 16, "bold"),
             text_color="white"
         )

@@ -99,33 +99,37 @@ class AddIdeaApp(ctk.CTk):
 
         self.route_config = route
 
-        self.title(route["title"])  # type: ignore[arg-type]
-        self.geometry("420x420+360+80")
-        self.resizable(True, True)
+        self.title(route["title"])
+        self.geometry("450x500+360+80")
+        self.resizable(False, False)
         self.configure(fg_color="#f6f2ff")
 
-        main_card = ctk.CTkFrame(self, width=360, height=360, corner_radius=20, fg_color="white", border_width=1, border_color="#e0d7ff")
+        main_card = ctk.CTkFrame(self, width=410, height=460, corner_radius=20, fg_color="white", border_width=1, border_color="#e0d7ff")
         main_card.place(relx=0.5, rely=0.5, anchor="center")
+        main_card.pack_propagate(False)
 
-        header = ctk.CTkFrame(main_card, fg_color="#7b2cbf", corner_radius=20, height=90)
+        header = ctk.CTkFrame(main_card, fg_color="#7b2cbf", corner_radius=20, height=70)
         header.pack(fill="x")
-        ctk.CTkLabel(header, text=route["title"], font=("Segoe UI", 18, "bold"), text_color="white").pack(pady=(20, 0))
-        ctk.CTkLabel(header, text="Share your idea to keep climate action moving", font=("Segoe UI", 12), text_color="white").pack(pady=(4, 16))
+        header.pack_propagate(False)
+        ctk.CTkLabel(header, text=route["title"], font=("Segoe UI", 16, "bold"), text_color="white").pack(pady=(20, 4))
 
         form = ctk.CTkFrame(main_card, fg_color="transparent")
-        form.pack(fill="both", expand=True, padx=24, pady=16)
+        form.pack(fill="both", expand=True, padx=20, pady=16)
 
         ctk.CTkLabel(form, text="Title", font=("Segoe UI", 12, "bold"), text_color="#3b2d63").pack(anchor="w")
-        self.title_entry = ctk.CTkEntry(form, width=300, placeholder_text="Enter a concise headline")
+        self.title_entry = ctk.CTkEntry(form, placeholder_text="Enter a concise headline")
         self.title_entry.pack(fill="x", pady=(4, 12))
 
         ctk.CTkLabel(form, text="Description", font=("Segoe UI", 12, "bold"), text_color="#3b2d63").pack(anchor="w")
-        self.description_text = ctk.CTkTextbox(form, width=300, height=140)
-        self.description_text.pack(fill="both", pady=(4, 12))
+        self.description_text = ctk.CTkTextbox(form, height=120)
+        self.description_text.pack(fill="x", pady=(4, 12))
 
-        ctk.CTkLabel(form, text="Target Date (optional)", font=("Segoe UI", 12, "bold"), text_color="#3b2d63").pack(anchor="w")
-        self.target_entry = ctk.CTkEntry(form, width=300, placeholder_text="YYYY-MM-DD or leave blank")
-        self.target_entry.pack(fill="x", pady=(4, 8))
+        if route_key == "goals":
+            ctk.CTkLabel(form, text="Target Date (optional)", font=("Segoe UI", 12, "bold"), text_color="#3b2d63").pack(anchor="w")
+            self.target_entry = ctk.CTkEntry(form, placeholder_text="YYYY-MM-DD or leave blank")
+            self.target_entry.pack(fill="x", pady=(4, 8))
+        else:
+            self.target_entry = None
 
         btn_frame = ctk.CTkFrame(main_card, fg_color="transparent")
         btn_frame.pack(pady=12)
@@ -153,7 +157,7 @@ class AddIdeaApp(ctk.CTk):
     def save_entry(self) -> None:
         title_value = self.title_entry.get().strip()
         description_value = self.description_text.get("1.0", "end").strip()
-        target_value = self.target_entry.get().strip()
+        target_value = self.target_entry.get().strip() if self.target_entry else ""
 
         if not title_value or not description_value:
             messagebox.showerror("Missing Details", "Please provide both a title and description.")

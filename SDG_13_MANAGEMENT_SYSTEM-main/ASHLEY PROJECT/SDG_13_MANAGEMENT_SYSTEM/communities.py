@@ -5,7 +5,7 @@ from tkinter import messagebox
 
 import customtkinter as ctk
 
-from data_manager import add_community_group, list_user_content
+from data_manager import add_community_group, list_all_communities, delete_community_group
 
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 CATEGORIES_SCRIPT = os.path.join(APP_DIR, "categories.py")
@@ -104,8 +104,8 @@ class CommunitiesApp(ctk.CTk):
         for group in self.DEFAULT_GROUPS:
             self._create_group_card(group, fixed=True)
 
-        user_content = list_user_content(self.username)
-        for group in user_content.get("communities", []):
+        all_communities = list_all_communities(self.username)
+        for group in all_communities:
             self._create_group_card(group, fixed=False)
 
     def _create_group_card(self, group: dict, *, fixed: bool) -> None:
@@ -115,12 +115,52 @@ class CommunitiesApp(ctk.CTk):
         header_frame = ctk.CTkFrame(card, fg_color="transparent")
         header_frame.pack(fill="x", padx=16, pady=(12, 4))
         ctk.CTkLabel(header_frame, text=group.get("name", "Unnamed"), font=("Segoe UI", 15, "bold"), text_color="#4a2b74").pack(side="left")
-        badge_text = "Fixed" if fixed else "Added"
-        badge_color = "#388E3C" if fixed else "#7b2cbf"
-        ctk.CTkLabel(header_frame, text=badge_text, font=("Segoe UI", 12, "bold"), text_color="white", fg_color=badge_color, corner_radius=8, width=70).pack(side="right")
+        
+        if fixed:
+            badge_text = "Fixed"
+            badge_color = "#388E3C"
+        elif group.get("is_owner", False):
+            badge_text = "Yours"
+            badge_color = "#7b2cbf"
+        else:
+            badge_text = f"By: {group.get('owner', 'Unknown')}"
+            badge_color = "#1976D2"
+        
+        ctk.CTkLabel(header_frame, text=badge_text, font=("Segoe UI", 11, "bold"), text_color="white", fg_color=badge_color, corner_radius=8, width=90).pack(side="right")
 
         ctk.CTkLabel(card, text=f"Contact: {group.get('contact', 'N/A')}", font=("Segoe UI", 12, "bold"), text_color="#37474f").pack(anchor="w", padx=16, pady=(0, 4))
-        ctk.CTkLabel(card, text=group.get("description", ""), font=("Segoe UI", 12), text_color="#455a64", wraplength=300, justify="left").pack(anchor="w", padx=16, pady=(0, 12))
+        ctk.CTkLabel(card, text=group.get("description", ""), font=("Segoe UI", 12), text_color="#455a64", wraplength=300, justify="left").pack(anchor="w", padx=16, pady=(0, 8))
+
+        if not fixed and group.get("is_owner", False):
+            btn_frame = ctk.CTkFrame(card, fg_color="transparent")
+            btn_frame.pack(anchor="e", padx=16, pady=(0, 10))
+            ctk.CTkButton(
+                btn_frame,
+                text="🗑 Delete",
+                font=("Segoe UI", 11),
+                fg_color="#d32f2f",
+                hover_color="#b71c1c",
+                width=80,
+                height=28,
+                corner_radius=8,
+                command=lambda g=group: self.delete_group(g)
+            ).pack(side="right")
+
+    def delete_group(self, group: dict) -> None:
+        group_id = group.get("id")
+        if not group_id:
+            messagebox.showerror("Error", "Cannot delete this group.")
+            return
+        if not messagebox.askyesno("Confirm Delete", f"Delete '{group.get('name', 'this group')}'?"):
+            return
+        try:
+            delete_community_group(self.username, group_id)
+            messagebox.showinfo("Deleted", "Community group deleted successfully!")
+            self.populate_groups()
+        except PermissionError as e:
+            messagebox.showerror("Permission Denied", str(e))
+        except Exception as exc:
+            messagebox.showerror("Error", f"Unable to delete.\n{exc}")
 
     def open_add_dialog(self) -> None:
         dialog = ctk.CTkToplevel(self)
